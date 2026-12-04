@@ -52,6 +52,14 @@ jobs:
           NEXT_PUBLIC_BUS_API_KEY: ${{ secrets.NEXT_PUBLIC_BUS_API_KEY }}
           NEXT_PUBLIC_KAKAO_API_KEY: ${{ secrets.NEXT_PUBLIC_KAKAO_API_KEY }}
 
+      - name: 관리 화면(/admin) 상태 계산·포함
+        continue-on-error: true
+        run: |
+          python3 scripts/admin_status.py
+          mkdir -p out/admin out/data/admin
+          cp admin/* out/admin/
+          cp data/admin/*.json out/data/admin/
+
       - name: Prepare Pages artifact
         run: |
           touch out/.nojekyll
