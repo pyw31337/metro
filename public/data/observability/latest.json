@@ -1,7 +1,7 @@
 {
   "schema": "lets_observability_v1",
-  "run_id": "metro-20261206T002110Z",
-  "observed_at": "2026-12-06T00:21:10.651428+00:00",
+  "run_id": "metro-20261207T002657Z",
+  "observed_at": "2026-12-07T00:26:57.752875+00:00",
   "service_id": "metro",
   "source": "persisted_metro_catalog",
   "stages": {
