@@ -46,41 +46,51 @@ export class MetroDatabase extends Dexie {
     if (stationCount > 0) return;
 
     // Only load stations (92KB) + timetables — bus/WC are now tile-fetched on demand
+    // 네트워크 응답은 트랜잭션 밖에서 먼저 받는다. Dexie 트랜잭션 안에서 fetch를 기다리면 트랜잭션이 먼저 끝나
+    // (TransactionInactiveError) 역 목록까지 되돌려지고, 매 방문마다 'Failed to initialize database'가 났다.
+    const getJson = async (url: string, ms = 15000) => {
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctl ? setTimeout(() => ctl.abort(), ms) : null;
+      try {
+        const r = await fetch(url, ctl ? { signal: ctl.signal } : undefined);
+        if (!r.ok) throw new Error(`${url} ${r.status}`);
+        return await r.json();
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    };
     try {
-      const stationsRes = await fetch('./data/master-subway.json');
-      const stations = stationsRes.ok
-        ? await stationsRes.json()
-        : await fetch('./data/capitalStations.json').then(r => r.json());
-
+      const stations = await getJson('./data/master-subway.json').catch(() => getJson('./data/capitalStations.json'));
+      let ttMapped: TimetableEntry[] = [];
+      try {
+        const ttItems = await getJson('./data/master-timetables.json', 20000);
+        if (Array.isArray(ttItems) && ttItems.length > 0) {
+          ttMapped = ttItems.map((item: any) => ({
+            stationName: item.s,
+            line: item.l,
+            dayType: (item.dt === 'w' ? 'week' : item.dt === 's' ? 'sat' : 'sun') as 'week' | 'sat' | 'sun',
+            direction: (item.di === 'u' ? 'up' : 'down') as 'up' | 'down',
+            arrivalTime: item.at,
+            departureTime: item.dtm,
+            trainNo: '',
+            destination: item.dest,
+          }));
+        }
+      } catch (e) {
+        console.warn('Could not load master timetables:', e);
+      }
+      const mapped = (Array.isArray(stations) ? stations : []).map((s: any) => ({
+        ...s,
+        lat: s.lat || s.latitude,
+        lng: s.lng || s.longitude,
+      }));
+      if (!mapped.length) throw new Error('empty station list');
       await this.transaction('rw', [this.stations, this.timetables], async () => {
-        const mapped = stations.map((s: any) => ({
-          ...s,
-          lat: s.lat || s.latitude,
-          lng: s.lng || s.longitude,
-        }));
         await this.stations.clear();
         await this.stations.bulkAdd(mapped);
-
-        try {
-          const ttRes = await fetch('./data/master-timetables.json');
-          if (ttRes.ok) {
-            const ttItems = await ttRes.json();
-            if (Array.isArray(ttItems) && ttItems.length > 0) {
-              const ttMapped: TimetableEntry[] = ttItems.map((item: any) => ({
-                stationName: item.s,
-                line: item.l,
-                dayType: (item.dt === 'w' ? 'week' : item.dt === 's' ? 'sat' : 'sun') as 'week' | 'sat' | 'sun',
-                direction: (item.di === 'u' ? 'up' : 'down') as 'up' | 'down',
-                arrivalTime: item.at,
-                departureTime: item.dtm,
-                trainNo: '',
-                destination: item.dest,
-              }));
-              await this.timetables.bulkAdd(ttMapped);
-            }
-          }
-        } catch (e) {
-          console.warn('Could not load master timetables:', e);
+        if (ttMapped.length) {
+          await this.timetables.clear();
+          await this.timetables.bulkAdd(ttMapped);
         }
       });
     } catch (err) {

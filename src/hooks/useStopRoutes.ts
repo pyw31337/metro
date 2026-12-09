@@ -51,15 +51,9 @@ async function loadShard(key: string): Promise<Record<string, StopRoute[]>> {
 // ─── 서울 라이브 API 결과 캐시 ─────────────────────────────────────────────
 const seoulCache: Record<string, StopRoute[] | null> = {};
 
-// ─── 앱 시작 2초 후 모든 샤드 선제 로드 ────────────────────────────────────
-// 첫 번째 버스 정류장 팝업 오픈 시 즉시 응답하기 위해
-if (typeof window !== 'undefined') {
-  setTimeout(() => {
-    Object.keys(SHARD_FILES).forEach(k => {
-      if (!shardLoading[k] && shardCache[k] === null) loadShard(k);
-    });
-  }, 2000);
-}
+// ─── 샤드는 필요할 때만 받는다 (2026-12-09, 1단계) ─────────────────────────
+// 예전에는 앱 시작 2초 후 4개 샤드(약 14MB)를 모두 받아, 버스 정류장을 열지 않는 사람도
+// 모바일 데이터를 쓰고 첫 화면이 느려졌다. 정류장 팝업을 열 때 그 지역 샤드 하나만 받는다(아래 경로 3).
 
 export function useStopRoutes(stopId: string | null, cityCode?: string | null): { routes: StopRoute[]; loading: boolean } {
   const [routes, setRoutes] = useState<StopRoute[]>([]);
