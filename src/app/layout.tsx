@@ -7,7 +7,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const DESCRIPTION = '렛츠메트로(Let\'s Metro) — 수도권 전철 실시간 위치부터 연계 버스 환승, 개찰구 안/밖 공공화장실, 따릉이까지 한 화면에서 실시간 관제합니다.';
 
 export const metadata: Metadata = {
-    title: 'Let\'s Metro (렛츠메트로) · 수도권 대중교통 & 시민 인프라 관제',
+    title: '렛츠메트로 (Let\'s Metro) · 수도권 대중교통·시민 인프라 관제',
     description: DESCRIPTION,
     applicationName: 'Let\'s Metro',
     metadataBase: BASE ? new URL('https://pyw31337.github.io') : undefined,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
         type: 'website',
         locale: 'ko_KR',
         siteName: 'Let\'s Metro',
-        title: 'Let\'s Metro (렛츠메트로) · 수도권 대중교통 & 시민 인프라 관제',
+        title: '렛츠메트로 (Let\'s Metro) · 수도권 대중교통·시민 인프라 관제',
         description: DESCRIPTION,
         images: [{ url: `${BASE}/icon-512.png`, width: 512, height: 512 }],
     },
