@@ -76,7 +76,7 @@ const RoadViewButtons = ({ lat, lng, address }: { lat: number, lng: number, addr
   return (
     <div className="flex gap-2 mt-3 pt-3 border-t border-zinc-100 dark:border-white/5">
       <a href={naverPanoApp} onClick={openNaver}
-        className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#03C75A] text-white text-[10px] font-bold transition-transform active:scale-[0.97]">
+        className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-[#027a3a] text-white text-[10px] font-bold transition-transform active:scale-[0.97]">
         네이버 거리뷰
       </a>
       <a href={kakao} target="_blank" rel="noopener noreferrer"
@@ -959,12 +959,12 @@ const MapPopups = ({
                         return (<>
                             <a href={navApp}
                                 onClick={e => { e.preventDefault(); hapticLight(); window.location.href = navApp; setTimeout(() => { window.open(navWeb, '_blank'); }, 300); }}
-                                className="flex-1 flex items-center justify-center py-1.5 rounded-lg bg-[#03C75A] text-white text-[10px] font-bold transition-transform active:scale-[0.97]">
+                                className="flex-1 flex items-center justify-center py-1.5 rounded-lg bg-[#027a3a] text-white text-[10px] font-bold transition-transform active:scale-[0.97]">
                                 네이버 길안내
                             </a>
                             <a href={panoApp}
                                 onClick={e => { e.preventDefault(); hapticLight(); window.location.href = panoApp; setTimeout(() => { window.open(panoWeb, '_blank'); }, 300); }}
-                                className="flex-1 flex items-center justify-center py-1.5 rounded-lg bg-[#1ec75a]/80 text-white text-[10px] font-bold transition-transform active:scale-[0.97]">
+                                className="flex-1 flex items-center justify-center py-1.5 rounded-lg bg-[#056b36] text-white text-[10px] font-bold transition-transform active:scale-[0.97]">
                                 거리뷰
                             </a>
                         </>);

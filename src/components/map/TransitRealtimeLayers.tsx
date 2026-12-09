@@ -474,7 +474,7 @@ const TransitRealtimeLayers = ({ activeTab, activeLine, activePath }: Props) => 
           className="transit-train-popup"
         >
           <div
-            className="min-w-[160px] rounded-2xl overflow-hidden shadow-2xl"
+            className="on-dark min-w-[160px] rounded-2xl overflow-hidden shadow-2xl"
             style={{ background: 'rgba(10,10,15,0.95)', border: `2px solid #${selectedInfo!.lineColor}`, backdropFilter: 'blur(12px)' }}
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
@@ -556,7 +556,7 @@ const TransitRealtimeLayers = ({ activeTab, activeLine, activePath }: Props) => 
       {/* ── 열차 통계 오버레이 ── */}
       {trainStats && (
         <div className="absolute bottom-8 right-2 z-[9998] pointer-events-none">
-          <div className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold leading-snug space-y-0.5"
+          <div className="on-dark px-2.5 py-1.5 rounded-xl text-[10px] font-bold leading-snug space-y-0.5"
             style={{ background: 'rgba(10,10,15,0.75)', backdropFilter: 'blur(8px)', color: 'rgba(255,255,255,0.7)' }}>
             <div>열차 <span className="text-white font-black">{trainStats.total}</span></div>
             <div>∧ 이동 <span className="text-emerald-400 font-black">{trainStats.total - trainStats.dwelling - trainStats.gray}</span></div>
@@ -577,7 +577,7 @@ const TransitRealtimeLayers = ({ activeTab, activeLine, activePath }: Props) => 
         return (
           <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none w-[280px]">
             <div
-              className="px-5 py-4 rounded-2xl shadow-2xl text-white text-[12px] font-bold text-center whitespace-pre-line leading-relaxed"
+              className="on-dark px-5 py-4 rounded-2xl shadow-2xl text-white text-[12px] font-bold text-center whitespace-pre-line leading-relaxed"
               style={{ background: 'rgba(10,10,15,0.95)', backdropFilter: 'blur(16px)', border: `2px solid ${color}` }}
             >
               {icon} {alertMsg}
