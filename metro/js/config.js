@@ -1,18 +1,19 @@
 /**
  * js/config.js
  * API Keys and Global Configurations
- * ⚠️ 보안 주의: 이 파일은 클라이언트 측에서 로드되므로, 화이트리스트(도메인 제한) 설정을 권장합니다.
+ * ⚠️ 보안: 공개 저장소이므로 실제 키를 커밋하지 않는다. 로컬에서 실행할 때만 값을 채우고 커밋하지 말 것.
+ * 운영(GitHub Pages)은 이 폴더를 배포하지 않는다. 운영 키는 Actions secrets·Cloudflare Worker secret 에만 둔다.
  */
 const CONFIG = {
     // 카카오맵 JavaScript 키
-    KAKAO_MAP_KEY: '0236cfffa7cfef34abacd91a6d7c73c0',
+    KAKAO_MAP_KEY: '',
     
     // 서울 데이터 광장 인증키
-    SEOUL_API_KEY: '434f7275707079773537687a507658',
+    SEOUL_API_KEY: '',
     
     // 공공데이터포털 일반 인증키 (버스/화장실 공통 사용)
     // 인코딩된 상태 그대로 저장하여 API 호출 시 사용
-    PUBLIC_DATA_KEY: '%2BwF9V%2FFmtnPwFyVA23nnj8bPMr6408AqX7SOvjeKVxwn%2F9NdHD9lY3vlQ0SckYijlvhHdjIPmDttxD4bd9YvwQ%3D%3D'
+    PUBLIC_DATA_KEY: ''
 };
 
 // 전역 객체로 노출
