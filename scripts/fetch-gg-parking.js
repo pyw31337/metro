@@ -10,7 +10,8 @@
 const fs   = require('fs');
 const path = require('path');
 
-const GG_KEY    = 'c6c35ab2b20a4a209edabcaf1836ad8a';
+const GG_KEY    = process.env.GG_API_KEY || ''; // 경기데이터드림 인증키 — 공개 저장소에 적지 않는다(실행 전 GG_API_KEY 환경변수로 넣기)
+if (!GG_KEY) { console.error('GG_API_KEY 환경변수가 필요합니다.'); process.exit(1); }
 const PAGE_SIZE = 1000;
 const OUT_FILE  = path.resolve(__dirname, '../public/data/gg-parking.json');
 const DELAY_MS  = 300;
