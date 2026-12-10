@@ -24,7 +24,6 @@ export default function MetroHomeV0({ mapProps, onLocate, onRefresh }: Props) {
     ? Math.max(8, Math.min(96, Math.round((congestion.ppltnMax / (congestion.ppltnMax + congestion.ppltnMin)) * 100)))
     : null;
   const crowdingLabel = congestion?.congestionLevel || "데이터 없음";
-  const DATASET_STATUS = [{ label: "지하철", item: dataStatus?.subway }, { label: "혼잡도", item: dataStatus?.congestion }, { label: "버스", item: dataStatus?.bus }, { label: "시설", item: dataStatus?.facilities }, { label: "날씨", item: dataStatus?.weather }];
   const delayMessage = typeof mapProps.delayReason === "string" ? mapProps.delayReason : "현재 지연 없음";
   const pathResult = mapProps.pathResult as { totalWeight?: number; segments?: any[] } | null;
   const routeSummary = pathResult?.segments?.length ? `${Math.round(Number(pathResult.totalWeight || 0))}분 · ${pathResult.segments.length - 1}회 환승` : null;
@@ -36,6 +35,7 @@ export default function MetroHomeV0({ mapProps, onLocate, onRefresh }: Props) {
   const apiIssue = mapProps.apiIssue as string | null;
   const weather = mapProps.weather as { temperature?: number | null; label?: string; wind?: number | null; loading?: boolean; updatedAt?: number | null } | null;
   const dataStatus = mapProps.dataStatus as Record<string, { state?: string; updatedAt?: number | string | null }> | null;
+  const DATASET_STATUS = [{ label: "지하철", item: dataStatus?.subway }, { label: "혼잡도", item: dataStatus?.congestion }, { label: "버스", item: dataStatus?.bus }, { label: "시설", item: dataStatus?.facilities }, { label: "날씨", item: dataStatus?.weather }];
   const busArrivals = Array.isArray(mapProps.busArrivals) ? mapProps.busArrivals as any[] : [];
   const busArrivalLoading = Boolean(mapProps.busArrivalLoading);
   const busStopName = typeof mapProps.busStopName === "string" ? mapProps.busStopName : null;
