@@ -1419,3 +1419,14 @@ html.dark .text-white\/40 { color: rgba(255, 255, 255, 0.58); }
     .map-legend { display: none; }
     .inspector-heading h1 { font-size: 28px; }
 }
+
+/* ---------- ⓘ 말풍선 — body에 붙는 fixed 요소(z 2147483000) ----------
+   고정 헤더·하단 메뉴에 가리지 않고, 아래 공간이 모자라면 위로 뒤집히며,
+   좌우 끝에서도 화면 밖으로 잘리지 않는다(위치는 components/ui/Tooltips.tsx). */
+.lds-tip-bubble { position: fixed; z-index: 2147483000; box-sizing: border-box; max-width: min(290px, calc(100vw - 20px));
+  padding: 9px 11px; background: #0d1b2a; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.55;
+  letter-spacing: -0.005em; white-space: pre-line; text-align: left; border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .28); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .12s ease, visibility .12s ease; }
+.lds-tip-bubble.on { opacity: 1; visibility: visible; }
+.info-tooltip[data-tip] { cursor: help; }

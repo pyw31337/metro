@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import Tooltips from '@/components/ui/Tooltips';
 
 // next.config.ts 의 basePath 와 동일 ('/metro' 또는 Firebase 빌드 시 '')
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -109,6 +110,7 @@ export default function RootLayout({
                 />
             </head>
             <body>
+                <Tooltips />
                 <ErrorBoundary>
                     {children}
                 </ErrorBoundary>
