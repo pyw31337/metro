@@ -60,8 +60,6 @@ export default function RootLayout({
     return (
         <html lang="ko" data-lets-app="metro" data-lets-nobar>
             <head>
-                {/* 렛츠 통합 계정·활동 SDK — 머리말에 로그인·알림·마이페이지 바를 붙인다 */}
-                <script defer src="https://pyw31337.github.io/lets/sdk/lets-auth.js?v=20261211d" />
                 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
                 <link
                     rel="stylesheet"
