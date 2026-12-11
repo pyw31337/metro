@@ -60,7 +60,7 @@ export default function MetroHomeV0({ mapProps, onLocate, onRefresh }: Props) {
       <header className="metro-command-header">
         <div className="metro-wordmark"><span className="live-dot" /><strong>Let&apos;s Metro</strong><span>서울 교통 인텔리전스</span></div>
         <div className="metro-header-search" role="search"><Search size={17} /><input value={destinationInput} onChange={(e) => setDestinationInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && destinationInput.trim() && resumeRoute(startInput.trim() || "현재 위치", destinationInput.trim())} placeholder="역·노선·장소 검색" aria-label="역·노선·장소 검색" /></div>
-        <div className="metro-header-actions"><button type="button" className="header-icon-button" aria-label="현재 위치" onClick={onLocate}><LocateFixed size={17} /></button><button type="button" className="header-icon-button" aria-label="새로고침" onClick={onRefresh}><RefreshCw size={16} /></button></div>
+        <div className="metro-header-actions"><button type="button" className="header-icon-button" aria-label="현재 위치" onClick={onLocate}><LocateFixed size={17} /></button><button type="button" className="header-icon-button" aria-label="새로고침" onClick={onRefresh}><RefreshCw size={16} /></button>{/* 렛츠 통합 로그인 — 하이드레이션 뒤 LetsAuthMount 가 채운다 */}<div data-lets-account="" /></div>
       </header>
       <div className="metro-command-layout">
         <section className="metro-command-map" aria-label="실시간 수도권 지도">

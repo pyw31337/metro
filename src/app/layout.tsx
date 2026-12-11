@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import LetsAuthMount from '@/components/LetsAuthMount';
 import Tooltips from '@/components/ui/Tooltips';
 
 // next.config.ts 의 basePath 와 동일 ('/metro' 또는 Firebase 빌드 시 '')
@@ -57,7 +58,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="ko" data-lets-app="metro">
+        <html lang="ko" data-lets-app="metro" data-lets-nobar>
             <head>
                 {/* 렛츠 통합 계정·활동 SDK — 머리말에 로그인·알림·마이페이지 바를 붙인다 */}
                 <script defer src="https://pyw31337.github.io/lets/sdk/lets-auth.js?v=20261211d" />
@@ -113,6 +114,7 @@ export default function RootLayout({
             </head>
             <body>
                 <Tooltips />
+                <LetsAuthMount />
                 <ErrorBoundary>
                     {children}
                 </ErrorBoundary>
