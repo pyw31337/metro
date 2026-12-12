@@ -2,7 +2,7 @@
 // Caches the app shell and static assets for offline use
 
 const CACHE_NAME = 'metro-live-v8';
-const STATIC_CACHE = 'metro-static-v5';
+const STATIC_CACHE = 'metro-static-v6';
 const TILE_CACHE = 'metro-tiles-v1';
 const FONT_CACHE = 'metro-fonts-v1';
 

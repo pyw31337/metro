@@ -157,7 +157,7 @@ input {
 }
 
 .tab-icon { font-size: 20px; margin-bottom: 2px; }
-.tab-label { font-size: 10px; font-weight: 800; }
+.tab-label { font-size: 12px; font-weight: 800; }
 
 /* 5. Bottom Sheet (Dynamic Interaction Layer) */
 .bottom-sheet {
