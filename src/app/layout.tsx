@@ -58,7 +58,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="ko" data-lets-app="metro" data-lets-nobar>
+        <html lang="ko" data-lets-app="metro" data-lets-nobar data-lets-nosearch>
             <head>
                 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
                 <link
