@@ -60,6 +60,42 @@ async function getStationArrivalsIndex(): Promise<StationArrivalsIndex> {
   return _arrIndexLoading;
 }
 
+/* 역별 조각(2026-12-13): 전체 색인은 866KB gzip 이라 첫 화면에 너무 크다.
+   data/arrivals/index.json(역명→조각) 만 받고, 그 역의 조각(2~8KB)만 더 받는다. */
+type ArrivalShard = { f: string; k: string };
+let _shardMap: Record<string, ArrivalShard[]> | null = null;
+let _shardLoading: Promise<Record<string, ArrivalShard[]>> | null = null;
+
+async function getStationShardMap(): Promise<Record<string, ArrivalShard[]>> {
+  if (_shardMap) return _shardMap;
+  if (_shardLoading) return _shardLoading;
+  _shardLoading = (async () => {
+    try {
+      const res = await fetch(`${_schedBase}/data/arrivals/index.json`,
+        { signal: AbortSignal.timeout(5000) });
+      const json = res.ok ? await res.json() : null;
+      _shardMap = (json && json.stations) || {};
+    } catch { _shardMap = {}; }
+    return _shardMap!;
+  })();
+  return _shardLoading;
+}
+
+async function getStationArrivalsFor(clean: string): Promise<StationArrivalsIndex> {
+  const map = await getStationShardMap();
+  const entries = map[clean] || [];
+  if (!entries.length) return {};
+  const out: StationArrivalsIndex = {};
+  await Promise.all(entries.map(async (e) => {
+    try {
+      const res = await fetch(`${_schedBase}/data/arrivals/${e.f}`,
+        { signal: AbortSignal.timeout(5000) });
+      if (res.ok) Object.assign(out, await res.json());
+    } catch { /* 조각 실패 → 폴백 */ }
+  }));
+  return out;
+}
+
 const LINE_HEADWAY_MAP: Record<string, number> = {
   '1호선': 7, '2호선': 4, '3호선': 6, '4호선': 6, '5호선': 6,
   '6호선': 7, '7호선': 6, '8호선': 7, '9호선': 6,
@@ -167,11 +203,13 @@ export const getArrivalsFromScheduleIndex = async (
 export const getArrivalsFromFullTimetable = async (
   stationName: string
 ): Promise<StationArrival[]> => {
-  const arrIndex = await getStationArrivalsIndex();
+  const clean = normStation(stationName);
+  /* 역 하나의 조각만 받는다. (조각이 없거나 실패하면 예전처럼 전체 색인으로 폴백) */
+  let arrIndex = await getStationArrivalsFor(clean);
+  if (!Object.keys(arrIndex).length) arrIndex = await getStationArrivalsIndex();
   if (!Object.keys(arrIndex).length) return [];
 
   const schedIdx = await getScheduleIndex();
-  const clean = normStation(stationName);
   const now   = new Date();
   const h     = now.getHours();
   if (h >= 1 && h < 5) return []; // 운행 종료 시간대
