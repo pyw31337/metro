@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 type LetsAuthApi = { mount: (selector: string) => void };
 
-const SDK_SRC = 'https://pyw31337.github.io/lets/sdk/lets-auth.js?v=20261211d';
+const SDK_SRC = 'https://pyw31337.github.io/lets/sdk/lets-auth.js?v=20261213a';
 
 /**
  * 렛츠 통합 로그인 바(검색·알림·마이페이지)를 머리말에 붙인다.
