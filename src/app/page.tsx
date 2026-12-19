@@ -369,7 +369,12 @@ export default function Home() {
        기본값 'light'(아직 고른 적 없음)면 메트로의 OS 기준 기본값(ui.isDarkMode)을 따른다. */
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const applyClass = () => document.documentElement.classList.toggle('dark', useUIStore.getState().isDarkMode);
+    const applyClass = () => {
+      const dark = useUIStore.getState().isDarkMode;
+      document.documentElement.classList.toggle('dark', dark);
+      /* 공용 SDK와 같은 스위치(data-lets-theme)도 맞춘다 — 로그인 모달 등 렛츠 UI가 같은 톤을 쓴다 */
+      document.documentElement.setAttribute('data-lets-theme', dark ? 'dark' : 'light');
+    };
     const setDark = (v: boolean) => {
       if (useUIStore.getState().isDarkMode !== v) useUIStore.getState().setIsDarkMode(v);
       else applyClass();
@@ -380,6 +385,7 @@ export default function Home() {
       const t0 = LA!.settings!.theme!;
       if (t0 === 'dark') setDark(true);
       else if (t0 === 'system') setDark(mq.matches);
+      else applyClass();   // 기본 'light' → OS 기준 메트로 기본값 유지
     }
     const onSettings = (e: Event) => {
       const theme = ((e as CustomEvent).detail as { theme?: string } | undefined)?.theme || 'light';
