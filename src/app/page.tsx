@@ -363,6 +363,44 @@ export default function Home() {
     document.documentElement.classList.toggle('dark', ui.isDarkMode);
   }, [ui.isDarkMode]);
 
+  /* 렛츠 통합 SDK(lets-auth.js)는 기본 테마가 'light' 라서 로드 직후 <html> 의 dark 클래스를
+     벗겨 버린다. 그러면 OS 가 다크(prefers-color-scheme: dark)여도 첫 페인트만 어둡고 라이트로 돌아간다.
+     → SDK 설정이 바뀔 때마다 다시 맞춘다: 사용자가 고른 값(dark/light/system)이 있으면 그것을,
+       기본값 'light'(아직 고른 적 없음)면 메트로의 OS 기준 기본값(ui.isDarkMode)을 따른다. */
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyClass = () => document.documentElement.classList.toggle('dark', useUIStore.getState().isDarkMode);
+    const setDark = (v: boolean) => {
+      if (useUIStore.getState().isDarkMode !== v) useUIStore.getState().setIsDarkMode(v);
+      else applyClass();
+    };
+    const LA = (window as unknown as { LetsAuth?: { settings?: { theme?: string } } }).LetsAuth;
+    let themeKnown = !!(LA && LA.settings && LA.settings.theme);
+    if (themeKnown) {
+      const t0 = LA!.settings!.theme!;
+      if (t0 === 'dark') setDark(true);
+      else if (t0 === 'system') setDark(mq.matches);
+    }
+    const onSettings = (e: Event) => {
+      const theme = ((e as CustomEvent).detail as { theme?: string } | undefined)?.theme || 'light';
+      if (!themeKnown) {
+        themeKnown = true;
+        if (theme === 'dark') setDark(true);
+        else if (theme === 'system') setDark(mq.matches);
+        else applyClass();   // 기본 'light' → OS 기준 메트로 기본값 유지
+        return;
+      }
+      if (theme === 'dark') setDark(true);
+      else if (theme === 'system') setDark(mq.matches);
+      else setDark(false);
+    };
+    document.addEventListener('lets:settings', onSettings);
+    const onMq = () => { if ((document.documentElement.getAttribute('data-lets-theme-pref') || '') === 'system') setDark(mq.matches); };
+    mq.addEventListener('change', onMq);
+    return () => { document.removeEventListener('lets:settings', onSettings); mq.removeEventListener('change', onMq); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle('high-contrast', isHighContrast);
   }, [isHighContrast]);
@@ -379,8 +417,15 @@ export default function Home() {
     const to = params.get('to');
     if (from) route.setStartStation(from);
     if (to) route.setEndStation(to);
+    // Deep link: ?station=강남 → 그 역을 인스펙터·도착 정보의 기준 역으로 (검색 색인 결과가 이 주소로 온다)
+    const stationParam = params.get('station');
+    if (stationParam) {
+      const name = normalizeStationName(stationParam);
+      const st = getStationByName(name) ?? getStationByName(stationParam) ?? getStationByName(name.replace(/역$/, ''));
+      useSubwayStore.getState().setSelectedStationName(st?.name || name);
+    }
     // Clean the URL so it doesn't persist across navigations
-    if (from || to || tab) {
+    if (from || to || tab || stationParam) {
       window.history.replaceState({}, '', window.location.pathname);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -667,7 +712,8 @@ export default function Home() {
       mapProps={{
         startStation: route.startStation,
         endStation: route.endStation,
-        isDarkMode: false,
+        isDarkMode: ui.isDarkMode,
+        onSelectStation: subway.setSelectedStationName,
         wcItems: subway.wcItems,
         wcFilters: ui.wcFilters,
         busStops: subway.busStops,

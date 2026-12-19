@@ -1430,3 +1430,75 @@ html.dark .text-white\/40 { color: rgba(255, 255, 255, 0.58); }
   transition: opacity .12s ease, visibility .12s ease; }
 .lds-tip-bubble.on { opacity: 1; visibility: visible; }
 .info-tooltip[data-tip] { cursor: help; }
+
+/* ─── 2026-12-19 UI 감사 수정: 지도 배지 겹침·터치 44px·경로 자동완성·다크 홈 ─── */
+
+/* 지도 좌하단 상태 배지가 MapLibre 축척(500m) 컨트롤과 겹치지 않게 그 위로 올린다 */
+.map-live-status { bottom: 44px; padding: 4px 8px; border-radius: 8px;
+  background: rgba(255, 255, 255, .88); backdrop-filter: blur(6px); }
+.dark .map-live-status { background: rgba(16, 17, 20, .86); }
+
+/* 터치 타깃 44px (LDS §31-4) — 보이는 크기는 그대로, 히트 영역만 넓힌다 */
+.section-label .info-tooltip { position: relative; width: 22px; height: 22px; }
+.section-label .info-tooltip::after { content: ""; position: absolute; inset: -11px; }
+.data-status-tip { position: relative; }
+.data-status-tip::after { content: ""; position: absolute; inset: -11px; }
+.header-icon-button { position: relative; }
+.header-icon-button::after { content: ""; position: absolute; inset: -4px; }
+
+/* 주요 역 칩 — 44×44 최소 터치 영역 */
+.map-station-shortcuts button { display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0 6px; }
+
+/* 경로 우선순위·입력·검색 버튼 44px */
+.route-strategy { gap: 10px; margin-top: 6px; }
+.route-strategy button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+.route-inline input { height: 44px; font-size: 13px; }
+.route-inline button { height: 44px; }
+
+/* 경로 입력 자동완성 — 브라우저 datalist 대신 LDS 팝오버 목록 */
+.route-field { position: relative; min-width: 0; }
+.route-field input { width: 100%; }
+.route-suggest { position: absolute; z-index: 6; top: calc(100% + 4px); left: 0; right: 0; max-height: 232px; overflow-y: auto;
+  padding: 4px; border: 1px solid var(--metro-line); border-radius: 10px; background: #fff;
+  box-shadow: 0 10px 28px rgba(18, 50, 93, .18); }
+.route-suggest button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--metro-blue-950); font: inherit; font-size: 13px; font-weight: 650; text-align: left; cursor: pointer; }
+.route-suggest button:hover, .route-suggest button[aria-selected="true"] { background: var(--metro-blue-50); color: var(--metro-blue-700); }
+.dark .route-suggest { background: #17191e; border-color: var(--metro-line); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+.dark .route-suggest button:hover, .dark .route-suggest button[aria-selected="true"] { background: #1d2838; color: var(--metro-blue-700); }
+
+/* ─── 다크 모드 — v0 커맨드 센터(지도+인스펙터) 표면·글자 토큰 ─────────────── */
+.dark .metro-v0 {
+    --metro-blue-950: #e9eef6;
+    --metro-blue-800: #c2d3ea;
+    --metro-blue-700: #7aaee8;
+    --metro-blue-600: #6a9fe0;
+    --metro-blue-200: #2a3a52;
+    --metro-blue-100: #1b2839;
+    --metro-blue-50: #131c29;
+    --metro-line: #243044;
+    --metro-muted: #97a5b9;
+    --metro-success: #4ec99b;
+    --metro-warning: #e5ac5f;
+    --metro-danger: #f28f9b;
+    background: var(--background);
+    color: var(--metro-blue-950);
+}
+.dark .metro-command-center { background: var(--background); }
+.dark .metro-command-header, .dark .metro-command-inspector { background: #101114; }
+.dark .metro-command-header { border-bottom-color: var(--metro-line); }
+.dark .metro-command-inspector { border-left-color: var(--metro-line); }
+.dark .metro-command-map { background: #0d1014; }
+.dark .metro-command-map .metro-v0-map-wash { background: linear-gradient(180deg, rgba(0, 0, 0, .28), transparent 34%, rgba(0, 0, 0, .2)); }
+.dark .metro-header-search input { color: var(--metro-blue-950); }
+.dark .metro-header-search input::placeholder { color: #97a5b9; }
+.dark .map-focus-tools { background: #17191e; border-color: #2a3342; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+.dark .map-focus-tools button { background: #17191e; border-bottom-color: var(--metro-line); }
+.dark .map-station-shortcuts { background: rgba(16, 17, 20, .86); }
+.dark .crowding-rule { background: #223047; }
+.dark .facility-row { border-bottom-color: #1c2534; }
+.dark .bus-arrival-row { border-bottom-color: rgba(255, 255, 255, .08); }
+.dark .data-status-strip { border-top-color: rgba(255, 255, 255, .1); color: var(--metro-muted); }
+.dark .route-inline input { background: #0d0f13; color: var(--metro-blue-950); border-color: var(--metro-line); }
+.dark .route-inline button { color: #08111c; }

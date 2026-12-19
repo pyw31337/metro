@@ -5,14 +5,131 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>마이페이지 · 렛츠메트로</title>
-<meta name="description" content="렛츠메트로에서 남긴 좋아요·최근 본·메모와 계정을 봅니다.">
+<meta name="description" content="렛츠메트로에서 즐겨찾는 역·자주 가는 경로·최근 검색과 계정 설정을 봅니다.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://pyw31337.github.io/metro/me.html">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="https://pyw31337.github.io/lets/sdk/lets-auth.js?v=20261211d"></script>
+<script src="https://pyw31337.github.io/lets/sdk/lets-auth.js?v=20261213a"></script>
+<style>
+/* 렛츠메트로 전용 블록([data-ext]) — 공용 마이페이지의 mp-ext 규칙(라이트·구분선·여백)을 그대로 쓴다 */
+#metro-ext .me-ext-row{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 0;border-top:1px solid var(--mp-line);font-size:13.5px;min-height:44px}
+#metro-ext .me-ext-row:first-child{border-top:0}
+#metro-ext .me-ext-row a{display:flex;align-items:center;gap:12px;min-width:0;flex:1;min-height:44px}
+#metro-ext .me-ext-row .n{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+#metro-ext .me-ext-row .c{color:var(--mp-mut);font-size:12.5px;white-space:nowrap}
+#metro-ext .me-ext-row .go{color:var(--mp-mut);font-size:12px;white-space:nowrap}
+#metro-ext .me-ext-label{display:block;margin:14px 0 4px;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--mp-mut)}
+#metro-ext h2{margin:0 0 10px}
+</style>
 </head>
 <body>
 <main id="lets-mypage"></main>
 <script src="https://pyw31337.github.io/lets/sdk/lets-mypage.js?v=20261211b"></script>
+<script>
+/* 렛츠메트로 마이페이지 전용 블록 — 지하철·노선 서비스에 맞는 기록만 보여 준다(§24-1-4).
+   데이터는 홈 화면이 쓰는 이 브라우저의 저장소(metro-favorites / metro-search-history /
+   metro-commute-patterns / metro-route)에서만 읽는다. 다른 서비스 데이터는 쓰지 않는다. */
+(function () {
+  'use strict';
+  var host = document.getElementById('lets-mypage');
+  if (!host) return;
+  function read(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function cleanName(v) {
+    if (typeof v !== 'string') return '';
+    return v.replace(/\s*\((내 위치|출발|도착|경유)\)/g, '').replace(/^내 위치\s*:\s*/, '').trim();
+  }
+  function stationHref(name) { return './?station=' + encodeURIComponent(name); }
+  function busHref(name) { return './?to=' + encodeURIComponent(name); }
+
+  function build() {
+    var favRaw = read('metro-favorites', []);
+    var histRaw = read('metro-search-history', []);
+    var patRaw = read('metro-commute-patterns', []);
+    var favs = (Array.isArray(favRaw) ? favRaw : []).filter(function (x) { return x && cleanName(x.name); }).slice(0, 8);
+    var hist = (Array.isArray(histRaw) ? histRaw : []).filter(function (x) { return x && cleanName(x.name); }).slice(0, 6);
+    var pats = (Array.isArray(patRaw) ? patRaw : []).filter(function (x) { return x && cleanName(x.start) && cleanName(x.destination); });
+
+    /* 자주 가는 경로 — commute-patterns 를 출발→도착 쌍으로 묶어 많이 쓴 순서로 */
+    var count = {};
+    pats.forEach(function (p) {
+      var k = cleanName(p.start) + '→' + cleanName(p.destination);
+      count[k] = (count[k] || 0) + 1;
+    });
+    var routes = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; }).slice(0, 4).map(function (k) {
+      var parts = k.split('→');
+      return { start: parts[0], destination: parts[1], n: count[k] };
+    });
+
+    var el = document.createElement('section');
+    el.className = 'mp-ext';
+    el.id = 'metro-ext';
+    el.setAttribute('data-ext', '');
+    el.setAttribute('aria-label', '렛츠메트로 내 이동 기록');
+
+    var html = '<h2>렛츠메트로 내 이동 기록</h2>';
+
+    html += '<span class="me-ext-label">즐겨찾는 역·정류장</span>';
+    if (favs.length) {
+      html += '<div class="mp-extlist">' + favs.map(function (f) {
+        var name = cleanName(f.name);
+        var kind = f.type === 'bus' ? '버스 정류장' : (Array.isArray(f.lines) && f.lines.length ? f.lines.join(' · ') : '지하철역');
+        return '<div class="me-ext-row"><a href="' + esc(f.type === 'bus' ? busHref(name) : stationHref(name)) + '">' +
+          '<span class="n">' + esc(name) + '</span><span class="c">' + esc(kind) + '</span><span class="go">열기 →</span></a></div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<div class="mp-extline"><b>—</b><span>아직 즐겨찾는 역이 없습니다. 홈에서 역을 골라 즐겨찾기에 추가해 보세요.</span></div>';
+    }
+
+    html += '<span class="me-ext-label">자주 가는 경로</span>';
+    if (routes.length) {
+      html += '<div class="mp-extlist">' + routes.map(function (r) {
+        return '<div class="me-ext-row"><a href="' + esc('./?from=' + encodeURIComponent(r.start) + '&to=' + encodeURIComponent(r.destination)) + '">' +
+          '<span class="n">' + esc(r.start) + ' → ' + esc(r.destination) + '</span><span class="c">' + r.n + '회</span><span class="go">경로 열기 →</span></a></div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<div class="mp-extline"><b>—</b><span>경로를 검색하면 자주 가는 경로가 여기에 쌓입니다.</span></div>';
+    }
+
+    if (hist.length) {
+      html += '<span class="me-ext-label">최근 검색</span>';
+      html += '<div class="mp-extlist">' + hist.map(function (h) {
+        var name = cleanName(h.name);
+        return '<div class="me-ext-row"><a href="' + esc(h.type === 'bus' ? busHref(name) : stationHref(name)) + '">' +
+          '<span class="n">' + esc(name) + '</span><span class="c">' + (h.type === 'bus' ? '버스' : '역') + '</span></a></div>';
+      }).join('') + '</div>';
+    }
+
+    html += '<p class="mp-extnote">즐겨찾기·최근 검색·자주 가는 경로는 이 브라우저에만 저장됩니다. 출퇴근 시간대 알림은 아래 “알림 설정”에서 렛츠메트로의 앱 안 알림·푸시를 켜서 받습니다.</p>';
+    html += '<div class="mp-quick" style="border:0;padding:12px 0 0"><a href="./">지도 홈 열기 →</a></div>';
+    el.innerHTML = html;
+    return el;
+  }
+
+  var el = build();
+  function place() {
+    var wrap = host.querySelector('.mp-wrap');
+    if (!wrap) return;
+    if (el.parentNode === wrap) return;
+    var quick = host.querySelector('.mp-quick');
+    var tabs = host.querySelector('.mp-tabs');
+    var settings = host.querySelector('.mp-settings');
+    if (quick && quick.parentNode === wrap) wrap.insertBefore(el, quick.nextSibling);
+    else if (tabs && tabs.parentNode === wrap) wrap.insertBefore(el, tabs);
+    else if (settings && settings.parentNode === wrap) wrap.insertBefore(el, settings);
+    else wrap.appendChild(el);
+  }
+  var mo = new MutationObserver(function () { place(); });
+  mo.observe(host, { childList: true, subtree: false });
+  place();
+})();
+</script>
 </body>
 </html>
