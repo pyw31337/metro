@@ -61,6 +61,10 @@ export default function RootLayout({
         <html lang="ko" data-lets-app="metro" data-lets-nobar>
             <head>
                 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+                {/* LDS v5.9 공용 SDK — 마이크로인터랙션 CSS·JS 는 서비스에 복제하지 않고 공용 경로에서 싣는다(§29).
+                    lets-auth.js(LetsAuthMount)가 중복 로드를 감지해 건너뛴다. */}
+                <link rel="stylesheet" href="https://pyw31337.github.io/lets/sdk/lds-common.css?v=20261220a" />
+                <script defer src="https://pyw31337.github.io/lets/sdk/lds-motion.js?v=5.9.0" />
                 <link
                     rel="stylesheet"
                     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
