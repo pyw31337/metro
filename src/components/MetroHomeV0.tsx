@@ -24,11 +24,20 @@ export default function MetroHomeV0({ mapProps, onLocate, onRefresh }: Props) {
   /* §32-7 당기면 늘어나기 — 모바일 정보 패널을 공용 풀 바인딩에 맡긴다. */
   useEffect(() => {
     const el = inspectorRef.current;
-    const motion = ldsMotion();
-    if (!el || !motion || !motion.bindPull) return;
-    el.classList.add("lds-pull__content");
-    el.setAttribute("data-lds-pull", "64");
-    motion.bindPull(el, { threshold: 64, content: el });
+    if (!el) return;
+    const bind = () => {
+      const motion = ldsMotion();
+      if (!motion || !motion.bindPull || (el as any).__ldsPullBound) return !!motion;
+      el.classList.add("lds-pull__content");
+      el.setAttribute("data-lds-pull", "64");
+      motion.bindPull(el, { threshold: 64, content: el });
+      return true;
+    };
+    if (bind()) return;
+    /* 공용 SDK 가 아직 없으면 로드될 때까지 잠시 다시 시도한다. */
+    let tries = 0;
+    const timer = setInterval(() => { if (bind() || ++tries > 80) clearInterval(timer); }, 80);
+    return () => clearInterval(timer);
   }, []);
   const expandTo = (src: HTMLElement | null, run: () => void, targetSel: string) => {
     const motion = ldsMotion();
