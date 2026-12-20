@@ -410,6 +410,9 @@ const UnifiedBottomPanel = memo(function UnifiedBottomPanel({
 
     const sourceInputRef = useRef<HTMLInputElement>(null);
     const destInputRef = useRef<HTMLInputElement>(null);
+    const goBtnRef = useRef<HTMLButtonElement>(null);
+    const favDoneRef = useRef<any>(null);
+    const ldsMotion = () => (typeof window !== "undefined" ? ((window as any).LDSMotion || (window as any).LdsMotion) : null);
     const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const routeUpdateRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -466,8 +469,24 @@ const UnifiedBottomPanel = memo(function UnifiedBottomPanel({
         if (externalValidationError === 'no_route') setNoRouteStale(true);
     }, [externalValidationError]);
 
-    const handleShareRoute = useCallback(() => {
+    // LDS v5.9 §32-8 버튼 안 로딩 — 경로 조회 중에는 길찾기 버튼 폭을 지키고 공용 스피너가 돈다.
+    useEffect(() => {
+        const btn = goBtnRef.current, motion = ldsMotion();
+        if (btn && motion && motion.setButtonLoading) motion.setButtonLoading(btn, !!isCalculating);
+        return () => { if (isCalculating && btn && motion && motion.setButtonLoading) motion.setButtonLoading(btn, false); };
+    }, [isCalculating]);
+    // §32-9 체크로 끝내기 — 새 경로 결과가 도착하면 길찾기 버튼이 짧게 체크 표시를 보인다.
+    useEffect(() => {
+        const btn = goBtnRef.current, motion = ldsMotion();
+        if (!pathResults || pathResults === favDoneRef.current || !btn || !motion) return;
+        favDoneRef.current = pathResults;
+        if (motion.setButtonLoading) motion.setButtonLoading(btn, false);
+        if (motion.setButtonDone) motion.setButtonDone(btn, { resetAfter: 1600 });
+    }, [pathResults]);
+
+    const handleShareRoute = useCallback((event?: any) => {
         if (!source && !destination) return;
+        const shareBtn = event && event.currentTarget;
         const base = window.location.origin + window.location.pathname;
         const params = new URLSearchParams();
         if (source) params.set('from', source.replace(/ \((내 위치|출발|도착|경유)\)/g, '').replace(/^.*? : /, ''));
@@ -479,6 +498,8 @@ const UnifiedBottomPanel = memo(function UnifiedBottomPanel({
         } else {
             navigator.clipboard.writeText(url).then(() => {
                 setShareCopied(true);
+                const M = typeof window !== "undefined" ? ((window as any).LDSMotion || (window as any).LdsMotion) : null;
+                if (shareBtn && M && M.setButtonDone) M.setButtonDone(shareBtn, { resetAfter: 1600 });   // LDS §32-9
                 setTimeout(() => setShareCopied(false), 2000);
             }).catch(() => {});
         }
@@ -640,12 +661,12 @@ const UnifiedBottomPanel = memo(function UnifiedBottomPanel({
                             <div className="flex items-center justify-between gap-1.5 bg-zinc-100 dark:bg-white/5 rounded-2xl p-0.5 border border-black/5 dark:border-white/5 relative">
                                 <button onClick={() => { hapticLight(); if (selectedStrategy === "time") setTimeDisplayMode(timeDisplayMode === "duration" ? "arrival" : "duration"); else { onStrategyChange("time"); setTimeDisplayMode("duration"); } }} className={`flex-[1.5] flex items-center justify-center gap-1.5 py-1.5 rounded-xl transition-all ${selectedStrategy === "time" ? "bg-blue-500 text-white shadow-lg" : "text-zinc-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5"}`}>
                                     <span className={`text-[10px] font-black uppercase tracking-tight ${selectedStrategy === "time" ? "text-white/80" : "opacity-60"}`}>최단시간</span>
-                                    <span className="text-[13px] font-black tabular-nums">{timeDisplayMode === "duration" ? `${Math.round(pathResults.time.totalWeight || 0)}분` : new Date(now + (pathResults.time.totalWeight || 0) * 60000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>
+                                    <span className="text-[13px] font-black tabular-nums" data-lds-roll="">{timeDisplayMode === "duration" ? `${Math.round(pathResults.time.totalWeight || 0)}분` : new Date(now + (pathResults.time.totalWeight || 0) * 60000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>
                                     <span className={`text-[9px] font-semibold ${selectedStrategy === "time" ? "text-white/70" : "text-zinc-400 dark:text-zinc-500"}`}>{pathResults.time.transferCount === 0 ? "직통" : `${pathResults.time.transferCount}환승`}</span>
                                 </button>
                                 <button onClick={() => { hapticLight(); if (selectedStrategy === "transfer") setTimeDisplayMode(timeDisplayMode === "duration" ? "arrival" : "duration"); else { onStrategyChange("transfer"); setTimeDisplayMode("duration"); } }} className={`flex-[1.5] flex items-center justify-center gap-1.5 py-1.5 rounded-xl transition-all ${selectedStrategy === "transfer" ? "bg-blue-500 text-white shadow-lg" : "text-zinc-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5"}`}>
                                     <span className={`text-[10px] font-black uppercase tracking-tight ${selectedStrategy === "transfer" ? "text-white/80" : "opacity-60"}`}>최소환승</span>
-                                    <span className="text-[13px] font-black tabular-nums">{timeDisplayMode === "duration" ? `${Math.round(pathResults.transfer.totalWeight || 0)}분` : new Date(now + (pathResults.transfer.totalWeight || 0) * 60000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>
+                                    <span className="text-[13px] font-black tabular-nums" data-lds-roll="">{timeDisplayMode === "duration" ? `${Math.round(pathResults.transfer.totalWeight || 0)}분` : new Date(now + (pathResults.transfer.totalWeight || 0) * 60000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>
                                     <span className={`text-[9px] font-semibold ${selectedStrategy === "transfer" ? "text-white/70" : "text-zinc-400 dark:text-zinc-500"}`}>{pathResults.transfer.transferCount === 0 ? "직통" : `${pathResults.transfer.transferCount}환승`}</span>
                                 </button>
                                 <div className="w-px h-3 bg-zinc-300 dark:bg-zinc-700 mx-0.5" />
@@ -715,7 +736,9 @@ const UnifiedBottomPanel = memo(function UnifiedBottomPanel({
                                                     </div>
                                                     <button
                                                         onMouseDown={e => e.preventDefault()}
-                                                        onClick={() => toggleFavorite(f)}
+                                                        onClick={(e) => { e.stopPropagation(); toggleFavorite(f); }}
+                                                        aria-pressed={isFavorite(f)}
+                                                        data-lds-heart="true"
                                                         className="p-2 text-amber-400 hover:text-zinc-400 transition-colors shrink-0"
                                                         title="즐겨찾기 해제"
                                                     >
@@ -746,7 +769,15 @@ const UnifiedBottomPanel = memo(function UnifiedBottomPanel({
                                                     </div>
                                                     <button
                                                         onMouseDown={e => e.preventDefault()}
-                                                        onClick={() => toggleFavorite(h)}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            const was = isFavorite(h);
+                                                            toggleFavorite(h);
+                                                            // §32-1 하트 터뜨리기 — 즐겨찾기에 새로 담을 때만 공용 하트 버스트
+                                                            if (!was) { const M = ldsMotion(); if (M && M.heartBurst) M.heartBurst(e.currentTarget, { size: 44 }); }
+                                                        }}
+                                                        aria-pressed={isFavorite(h)}
+                                                        data-lds-heart="true"
                                                         className={`p-2 transition-colors shrink-0 ${isFavorite(h) ? 'text-amber-400' : 'text-zinc-300 dark:text-zinc-600 hover:text-amber-400'}`}
                                                         title={isFavorite(h) ? '즐겨찾기 해제' : '즐겨찾기 추가'}
                                                     >
@@ -918,7 +949,7 @@ const UnifiedBottomPanel = memo(function UnifiedBottomPanel({
                         </div>
                         {activeTab !== "wc" && (
                             <>
-                                <button disabled={isLocating || isCalculating} onClick={() => { if (!source) { hapticLight(); setValidationError("source"); return; } if (!destination) { hapticLight(); setValidationError("dest"); return; } hapticMedium(); onSearch(source, destination); }} className={`h-9 px-5 rounded-xl font-black text-[13px] transition-all ${isLocating || isCalculating ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed' : 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 active:scale-[0.97]'}`}>{isCalculating ? '조회중...' : '길찾기'}</button>
+                                <button ref={goBtnRef} disabled={isLocating || isCalculating} onClick={() => { const M = ldsMotion(); if (!source) { hapticLight(); setValidationError("source"); if (M && M.shake && sourceInputRef.current) M.shake(sourceInputRef.current); return; } if (!destination) { hapticLight(); setValidationError("dest"); if (M && M.shake && destInputRef.current) M.shake(destInputRef.current); return; } hapticMedium(); onSearch(source, destination); }} className={`h-9 px-5 rounded-xl font-black text-[13px] transition-all ${isLocating || isCalculating ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed' : 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 active:scale-[0.97]'}`}>{isCalculating ? '조회중...' : '길찾기'}</button>
                                 <button aria-label="경로 초기화" onClick={() => { hapticLight(); onReset?.(); }} className="w-9 h-9 flex items-center justify-center rounded-xl bg-zinc-100 dark:bg-white/5 text-zinc-400"><RotateCcw size={16} /></button>
                             </>
                         )}

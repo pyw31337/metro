@@ -86,7 +86,7 @@ export default function WeatherPopup({ onClose }: WeatherPopupProps) {
     const displayDays = isExpanded ? (data?.daily.time || []) : (data?.daily.time.slice(0, 7) || []);
 
     return (
-        <div className="fixed inset-0 z-[6000] flex items-center justify-center p-4 bg-black/20 backdrop-blur-[2px] pointer-events-auto" onClick={onClose}>
+        <div className="lds-bd fixed inset-0 z-[6000] flex items-center justify-center p-4 pointer-events-auto" onClick={onClose}>
             <div
                 className="animate-popup w-full max-w-[340px] bg-white/95 dark:bg-zinc-950/90 backdrop-blur-2xl rounded-[32px] overflow-hidden border border-white/20 dark:border-white/10 shadow-2xl pointer-events-auto"
                 onClick={(e: React.MouseEvent) => e.stopPropagation()}
@@ -114,8 +114,12 @@ export default function WeatherPopup({ onClose }: WeatherPopupProps) {
                         </div>
                         
                         {loading ? (
-                            <div className="flex items-center justify-center py-10">
-                                <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+                            /* LDS v5.9 §32-6 뼈대 먼저 보이기 — 예보가 오기 전 자리에 공용 스켈레톤 */
+                            <div className="lds-skeleton-group w-full py-2" aria-busy="true" aria-label="날씨 불러오는 중">
+                                <span className="lds-skeleton lds-skeleton--title" aria-hidden="true" />
+                                <span className="lds-skeleton lds-skeleton--text" aria-hidden="true" />
+                                <span className="lds-skeleton lds-skeleton--text" aria-hidden="true" />
+                                <span className="lds-skeleton lds-skeleton--text" aria-hidden="true" />
                             </div>
                         ) : error ? (
                             <div className="flex flex-col items-center justify-center py-8 gap-2">

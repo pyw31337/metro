@@ -13,10 +13,11 @@
     "start": "next start",
     "lint": "eslint",
     "build-tiles": "node scripts/build-tiles.js",
-    "deploy": "node scripts/ingest-all.js && node scripts/ingest-station-mappings.js && node scripts/ingest-route-paths.js && node scripts/consolidate-data.js && node scripts/ingest-schedules.js && node scripts/build-tiles.js && npx next build && touch out/.nojekyll && npx gh-pages -d out",
+    "deploy": "node scripts/ingest-all.js && node scripts/ingest-station-mappings.js && node scripts/ingest-route-paths.js && node scripts/consolidate-data.js && node scripts/split-station-arrivals.js && node scripts/ingest-schedules.js && node scripts/build-tiles.js && npx next build && touch out/.nojekyll && npx gh-pages -d out",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check:geometry": "vite-node -c vitest.config.ts scripts/check-line-geometry.ts"
+    "check:geometry": "vite-node -c vitest.config.ts scripts/check-line-geometry.ts",
+    "arrivals:split": "node scripts/split-station-arrivals.js"
   },
   "dependencies": {
     "dexie": "^4.4.1",
