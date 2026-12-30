@@ -65,9 +65,11 @@ export default function RootLayout({
                     lets-auth.js(LetsAuthMount)가 중복 로드를 감지해 건너뛴다. */}
                 <link rel="stylesheet" href="https://pyw31337.github.io/lets/sdk/lds-common.css?v=20261220a" />
                 <script defer src="https://pyw31337.github.io/lets/sdk/lds-motion.js?v=5.9.0" />
+                {/* Pretendard — 2 MB 단일 파일(variable) 대신 unicode-range 동적 서브셋(92조각)으로 받는다.
+                    쓰는 글자 조각만 내려받고(약 1.8 MB 절감), 각 @font-face 에 font-display: swap 이 들어 있다. */}
                 <link
                     rel="stylesheet"
-                    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+                    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
                 />
                 {/* Apply dark mode before first paint to prevent flash */}
                 <script
