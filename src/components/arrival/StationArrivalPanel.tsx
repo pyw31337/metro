@@ -43,12 +43,18 @@ type LoadState = 'idle' | 'loading' | 'ok' | 'no-data' | 'quota' | 'invalid-key'
 export default function StationArrivalPanel({
   nearestStationName,
   onShowMap,
+  initialLedgerStation,
+  onSelectAnother,
 }: {
   nearestStationName?: string | null;
   onShowMap: (stationName: string | null) => void;
+  initialLedgerStation?: { label: string; lines: string[]; address: string };
+  onSelectAnother?: (name: string) => void;
 }) {
   const stations = useStationIndex();
   const [query, setQuery] = useState('');
+  const [ledgerLabel] = useState(() => initialLedgerStation?.label);
+  const [changedLedgerStation, setChangedLedgerStation] = useState(false);
   const [station, setStation] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
@@ -65,20 +71,22 @@ export default function StationArrivalPanel({
     setFavorites(fav);
     setRecent(rec);
     const fromUrl = new URLSearchParams(window.location.search).get('station');
-    const first = fromUrl || fav[0] || rec[0] || null;
+    const first = ledgerLabel || fromUrl || fav[0] || rec[0] || null;
     if (first) setStation(normStation(first));
   }, []);
 
   const select = useCallback((name: string) => {
     const n = normStation(name);
     setStation(n);
+    if (initialLedgerStation) setChangedLedgerStation(true);
+    onSelectAnother?.(n);
     setQuery('');
     setRecent(prev => {
       const next = [n, ...prev.filter(x => x !== n)].slice(0, 8);
       saveList(RECENT_KEY, next);
       return next;
     });
-  }, []);
+  }, [onSelectAnother, initialLedgerStation]);
 
   const toggleFavorite = useCallback((name: string) => {
     setFavorites(prev => {
@@ -125,7 +133,10 @@ export default function StationArrivalPanel({
   }, []);
 
   const board = useMemo(() => buildBoard(raw, now), [raw, now]);
-  const stationInfo = stations.find(s => s.name === station);
+  const isInitialLedger = !!initialLedgerStation && station === normStation(initialLedgerStation.label) && !changedLedgerStation;
+  const stationInfo = isInitialLedger && initialLedgerStation
+    ? { name: initialLedgerStation.label, lines: initialLedgerStation.lines.map(l => l.replace(/^0+(\d+호선)$/, '$1')) }
+    : stations.find(s => s.name === station);
 
   const results = useMemo(() => {
     const q = normStation(query.trim());
@@ -216,7 +227,9 @@ export default function StationArrivalPanel({
           <>
             <header className="mt-6 flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="truncate text-[28px] font-bold leading-tight tracking-tight">{station}</h2>
+                {isInitialLedger && initialLedgerStation
+                  ? <h1 className="break-words text-[28px] font-bold leading-tight tracking-tight">{initialLedgerStation.label}</h1>
+                  : <h2 className="truncate text-[28px] font-bold leading-tight tracking-tight">{station}</h2>}
                 <div className="mt-1.5 flex items-center gap-2">
                   {stationInfo && <LineDots lines={stationInfo.lines} />}
                 </div>
@@ -241,6 +254,9 @@ export default function StationArrivalPanel({
                 </button>
               </div>
             </header>
+            {isInitialLedger && initialLedgerStation?.address && (
+              <p className="mt-2 break-words text-[13px] text-zinc-500 dark:text-zinc-400">{initialLedgerStation.address}</p>
+            )}
 
             <Legend fetchedAt={fetchedAt} now={now} />
             {refreshFailed && <p className="mt-1 text-[12px] text-amber-700 dark:text-amber-300">자동 갱신에 실패해 마지막으로 받은 정보를 보여 주는 중이에요.</p>}

@@ -1,0 +1,29 @@
+{
+  "schema": "lets.ledger_index.v1",
+  "owner": "metro",
+  "updated_at": "2026-12-31T10:51:22+09:00",
+  "hash_rule": "NFKC -> lowercase -> collapse whitespace; h = (h * 31 + codePoint) % 256; 2-digit lowercase hex",
+  "kinds": {
+    "metro_station": {
+      "count": 671,
+      "indexed_keys": 1340,
+      "shard_template": "ledger/name-shards/station/{shard}.json",
+      "alternate_shard_templates": [
+        "ledger/name-shards/metro_station/{shard}.json"
+      ],
+      "buckets": 256,
+      "id_pattern": "^st-[0-9a-f]{16}$",
+      "landing_template": "metro/?station={id}",
+      "fallback_url": "metro/",
+      "geo": {
+        "path": "ledger/geo/metro_station.json",
+        "schema": "lets.ledger_geo.v1",
+        "coordinate_system": "WGS84",
+        "latitude_field": "lat",
+        "longitude_field": "lng",
+        "distance": "haversine",
+        "default_radius_m": 800
+      }
+    }
+  }
+}

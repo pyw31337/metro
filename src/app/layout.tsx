@@ -81,6 +81,19 @@ export default function RootLayout({
     var dark = prefs.state?.isDarkMode ?? window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (dark) document.documentElement.classList.add('dark');
   } catch(e) {}
+  // 캐노니컬 원장 링크(?station=st-...)를 미리 생성한 역별 도착 안내 페이지로 연결한다.
+  try {
+    var ledgerStation = new URLSearchParams(location.search).get('station');
+    var ledgerRoot = location.pathname === '${BASE}/' || location.pathname === '${BASE}' || location.pathname === '${BASE}/index.html';
+    if (ledgerRoot && ledgerStation && ledgerStation.indexOf('st-') === 0) {
+      var ledgerTarget = /^st-[0-9a-f]{16}$/.test(ledgerStation)
+        ? '${BASE}/station/' + encodeURIComponent(ledgerStation) + '/' + location.search
+        : '${BASE}/station/' + location.search;
+      document.documentElement.setAttribute('data-ledger-link', '');
+      location.replace(ledgerTarget + location.hash);
+    }
+  } catch(e) {}
+
   // localhost 개발 미리보기에서는 production Service Worker가 이전 JS를
   // 캐시해 Offline 화면과 구버전 UI를 반복해서 보여주지 않도록 한다.
   if ('serviceWorker' in navigator && location.hostname === 'localhost') {

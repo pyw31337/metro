@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-ledger.cjs && next build && node scripts/check-ledger.cjs out",
+    "ledger:build": "node scripts/build-ledger.cjs",
+    "ledger:check": "node scripts/check-ledger.cjs out",
     "process-data": "npx ts-node scripts/process-master-data.ts",
     "ingest-all": "node scripts/ingest-all.js",
     "ingest-stations": "node scripts/ingest-station-mappings.js",
