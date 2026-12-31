@@ -1502,3 +1502,13 @@ html.dark .text-white\/40 { color: rgba(255, 255, 255, 0.58); }
 .dark .data-status-strip { border-top-color: rgba(255, 255, 255, .1); color: var(--metro-muted); }
 .dark .route-inline input { background: #0d0f13; color: var(--metro-blue-950); border-color: var(--metro-line); }
 .dark .route-inline button { color: #08111c; }
+
+/* 원장 역 링크 */
+html[data-ledger-link] body { visibility: hidden; }
+.metro-ledger-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (hover: hover) {
+  .metro-ledger-link:hover { text-decoration: underline; }
+}
+@media (hover: none) {
+  .metro-ledger-link:hover { background-color: transparent; text-decoration: none; }
+}

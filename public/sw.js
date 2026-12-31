@@ -1,7 +1,7 @@
 // Metro Live Service Worker
 // Caches the app shell and static assets for offline use
 
-const CACHE_NAME = 'metro-live-v8';
+const CACHE_NAME = 'metro-live-v9';
 const STATIC_CACHE = 'metro-static-v6';
 const TILE_CACHE = 'metro-tiles-v1';
 const FONT_CACHE = 'metro-fonts-v1';
@@ -141,6 +141,20 @@ self.addEventListener('fetch', (event) => {
                 if (response.ok) cache.put(event.request, response.clone());
                 return response;
             })
+        );
+        return;
+    }
+
+    // 서비스 간 원장: 새 역과 좌표를 우선 네트워크에서 받고 오프라인에서는 캐시 사용
+    if (url.origin === self.location.origin && url.pathname.startsWith(BASE + '/ledger/')) {
+        event.respondWith(
+            fetch(event.request).then(response => {
+                if (response.ok) {
+                    const copy = response.clone();
+                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+                }
+                return response;
+            }).catch(async () => (await caches.match(event.request)) || new Response('', { status: 503 }))
         );
         return;
     }

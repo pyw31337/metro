@@ -38,3 +38,5 @@
 - [x] `TrainLayers.tsx` filter null 타입 에러 수정
 - [x] 샛강-대방 좌표 및 가좌-서강대 분기 로직 검증
 - [x] Next.js 16.1.1 Turbopack 프로덕션 빌드 무결점 통과
+
+- [x] 전 서비스 연계용 지하철역 원장 및 역별 도착 안내 정적 페이지 생성 (docs/ledger.md)
