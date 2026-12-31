@@ -4,7 +4,7 @@
    캐노니컬 URL 로 이어 주는 공용 SDK. 템플릿의 단일 진실 소스는
    config/entity_registry.json 이고, 이 파일 안에 같은 내용이 내장되어 있다(네트워크 없는 url()).
 
-     <script defer src="https://pyw31337.github.io/lets/sdk/lets-entity.js?v=20261230"></script>
+     <script defer src="https://pyw31337.github.io/lets-sdk/sdk/lets-entity.js?v=20261230"></script>
 
    제공하는 것
      · LetsEntity.url(kind, id|{…}, opts?)    — 순수 URL 빌더 (네트워크 없음 · 잘못된 ID 면 null)
